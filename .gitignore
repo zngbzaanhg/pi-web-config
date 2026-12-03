@@ -1,0 +1,18 @@
+# 会话与机密：绝不入库
+sessions/
+auth.json
+*.bak
+*.bak_*
+*.before-install
+logs/
+npm/
+web-search-cache/
+pi-web-run/
+pi-web-session-index.json
+pi-web-session-state.json
+models-store.json
+web-push.json
+# 临时诊断产物
+*.tmp
+__pycache__/
+*.log

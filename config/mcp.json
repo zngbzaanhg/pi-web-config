@@ -1,0 +1,32 @@
+{
+  "mcpServers": {
+    "arxiv": {
+      "command": "C:\\Users\\Administrator\\.local\\bin\\uvx.exe",
+      "args": ["arxiv-mcp-server"],
+      "description": "检索 arXiv 论文、读取论文内容并获取引用信息",
+      "exposure": "direct",
+      "timeout": 120
+    },
+    "semantic-scholar": {
+      "command": "C:\\Users\\Administrator\\.local\\bin\\uvx.exe",
+      "args": ["semantic-scholar-mcp"],
+      "description": "检索 Semantic Scholar 论文、作者、引用和参考文献",
+      "exposure": "deferred",
+      "timeout": 120
+    },
+    "crossref": {
+      "command": "C:\\Users\\Administrator\\.local\\bin\\uvx.exe",
+      "args": ["--with", "mcp<2", "crossref-mcp"],
+      "description": "通过 Crossref 检索论文元数据、DOI 和引文信息",
+      "exposure": "direct",
+      "timeout": 120
+    },
+    "cnki": {
+      "command": "C:\\Users\\Administrator\\.local\\bin\\uvx.exe",
+      "args": ["--from", "cnki-mcp-server", "cnki-mcp"],
+      "description": "检索中国知网论文并读取题录、摘要等信息",
+      "exposure": "deferred",
+      "timeout": 120
+    }
+  }
+}

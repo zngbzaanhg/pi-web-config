@@ -1,0 +1,9 @@
+{
+  "packages": [
+    "npm:pi-web-access",
+    "npm:pi-subagents"
+  ],
+  "defaultProvider": "deepseek",
+  "defaultModel": "deepseek-flash",
+  "httpIdleTimeoutMs": 300000
+}
