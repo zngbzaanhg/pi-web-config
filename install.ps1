@@ -1,14 +1,21 @@
 # pi-web 自定义配置一键安装（新电脑）
 # 用法（管理员 PowerShell）： .\install.ps1
 param(
-    [string]$PiWebDir = "D:\软件\agent\piweb",
+    [string]$PiWebDir = "",
     [switch]$SkipConfig,
+    [switch]$SkipModels,
     [string]$PiWebVersion = "0.20.0"
 )
 
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $port = 30141
+
+# 没指定安装目录时自动挑一个存在的盘，避免别人机器没有 D: 盘
+if ([string]::IsNullOrWhiteSpace($PiWebDir)) {
+    if (Test-Path "D:\") { $PiWebDir = "D:\软件\agent\piweb" }
+    else { $PiWebDir = Join-Path $env:LOCALAPPDATA "piweb" }
+}
 
 function Step([string]$msg) { Write-Host "`n=== $msg ===" -ForegroundColor Cyan }
 function Warn([string]$msg) { Write-Host "!! $msg" -ForegroundColor Yellow }
@@ -76,7 +83,9 @@ if ($SkipConfig) {
 } else {
     New-Item -ItemType Directory -Path $agentDir -Force | Out-Null
     $stamp = Get-Date -Format "yyyyMMddHHmmss"
-    foreach ($f in @("mcp.json", "settings.json", "models.json")) {
+    $filesToRestore = @("mcp.json", "settings.json")
+    if (-not $SkipModels) { $filesToRestore += "models.json" }
+    foreach ($f in $filesToRestore) {
         $src = Join-Path $root "config\$f"
         if (Test-Path $src) {
             $dst = Join-Path $agentDir $f
@@ -85,6 +94,27 @@ if ($SkipConfig) {
             Write-Host "已还原 $f"
         }
     }
+
+    # mcp.json 里写死的是原机器的 uvx 路径，这里改成当前机器实际路径，否则 MCP 全部起不来
+    $mcpDst = Join-Path $agentDir "mcp.json"
+    if (Test-Path $mcpDst) {
+        $uvx = (Get-Command uvx -ErrorAction SilentlyContinue)
+        $uvxPath = if ($uvx) { $uvx.Source } else {
+            $guess = Join-Path $env:USERPROFILE ".local\bin\uvx.exe"
+            if (Test-Path $guess) { $guess } else { $null }
+        }
+        if ($uvxPath) {
+            $json = Get-Content -LiteralPath $mcpDst -Raw | ConvertFrom-Json
+            foreach ($name in $json.mcpServers.PSObject.Properties.Name) {
+                $json.mcpServers.$name.command = $uvxPath
+            }
+            $json | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $mcpDst -Encoding UTF8
+            Write-Host "mcp.json 的 uvx 路径已改为：$uvxPath"
+        } else {
+            Warn "未找到 uvx，四个文献 MCP 会启动失败。请先执行 `python -m pip install uv`（或 pipx install uv），再重跑本脚本。"
+        }
+    }
+    if ($SkipModels) { Write-Host "已指定 -SkipModels，未写入 models.json（模型服务需自己配）。" }
     Write-Host "提示：sessions（历史对话）不在本仓库，需要时单独拷贝 sessions 目录。"
 }
 
